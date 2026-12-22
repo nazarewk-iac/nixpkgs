@@ -1,0 +1,39 @@
+From 48ed5f4257fea5b2a05f45b686247aec460aeeb8 Mon Sep 17 00:00:00 2001
+From: Krzysztof Nazarewski <gpg@kdn.im>
+Date: Tue, 22 Dec 2026 17:34:30 +0100
+Subject: [PATCH] drm: honour WESTON_DISABLE_HARDWARE_CURSORS to force GL
+ cursor compositing
+
+Weston has no configuration option or environment variable to mark the DRM
+hardware cursor plane as broken and let the renderer composite the cursor.
+Honour WESTON_DISABLE_HARDWARE_CURSORS (any non-empty value) at DRM device
+init to set device->cursors_are_broken, a workaround for broken cursor
+planes such as the AMD Renoir iGPU (wlroots issue 3189).
+---
+ libweston/backend-drm/drm.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/libweston/backend-drm/drm.c b/libweston/backend-drm/drm.c
+index 19b93c5..3b48295 100644
+--- a/libweston/backend-drm/drm.c
++++ b/libweston/backend-drm/drm.c
+@@ -4551,6 +4551,16 @@ drm_device_create(struct drm_backend *backend,
+ 	device->backend = backend;
+ 	device->gem_handle_refcnt = hash_table_create();
+ 
++	/* Weston has no config knob to force the renderer to composite the
++	 * cursor instead of using the DRM hardware cursor plane, so honour an
++	 * environment variable to work around a broken cursor plane. */
++	if (getenv("WESTON_DISABLE_HARDWARE_CURSORS") &&
++	    *getenv("WESTON_DISABLE_HARDWARE_CURSORS") != '\0') {
++		weston_log("disabling the DRM hardware cursor plane: "
++			   "WESTON_DISABLE_HARDWARE_CURSORS is set\n");
++		device->cursors_are_broken = true;
++	}
++
+ 	if (init_kms_caps(device) < 0) {
+ 		weston_log("failed to initialize kms\n");
+ 		goto err;
+-- 
+2.56.1
+

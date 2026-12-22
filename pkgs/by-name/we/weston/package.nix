@@ -63,6 +63,12 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-0TBVyqnfd7GMGPAzbYOmDZgv4gF5kxiqaA8+A0+sEqU=";
   };
 
+  patches = [
+    # Honour WESTON_DISABLE_HARDWARE_CURSORS to force the renderer to composite
+    # the cursor instead of using the DRM hardware cursor plane.
+    ./disable-hardware-cursors.patch
+  ];
+
   depsBuildBuild = [ pkg-config ];
   nativeBuildInputs = [
     meson
