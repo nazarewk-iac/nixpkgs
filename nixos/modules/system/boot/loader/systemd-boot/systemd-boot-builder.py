@@ -403,15 +403,15 @@ def boot_file(
 
     kernel_params = " ".join([f"init={bootspec.init}"] + bootspec.kernelParams)
     build_time = int(system_dir(profile, generation, specialisation).stat().st_ctime)
-    build_date = datetime.datetime.fromtimestamp(build_time).strftime("%F")
+    build_datetime = datetime.datetime.fromtimestamp(build_time).strftime("%F %H:%M")
 
-    title = "{name}{profile}{specialisation} (Generation {generation} {label}, built on {build_date})".format(
+    title = "{name}{profile}{specialisation} (gen {generation} {label}, built@{build_datetime})".format(
         name=DISTRO_NAME,
         profile=" [" + profile + "]" if profile else "",
         specialisation=" (%s)" % specialisation if specialisation else "",
         generation=generation,
         label=bootspec.label,
-        build_date=build_date,
+        build_datetime=build_datetime,
     )
     boot_entry = (
         [
